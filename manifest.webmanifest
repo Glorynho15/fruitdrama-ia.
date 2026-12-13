@@ -1,7 +1,6 @@
 {
   "name": "FruitDrama AI",
   "short_name": "FruitDrama",
-  "description": "Studio mobile gratuit pour créer des histoires de fruits.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
