@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100d1b">
+<meta name="description" content="FruitDrama AI — crée gratuitement des histoires de fruits dramatiques, tes scènes et tes prompts vidéo.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<title>FruitDrama AI — Studio mobile gratuit</title>
+<style>
+:root{--bg:#100d1b;--panel:#1b1729;--panel2:#241e35;--line:#39304e;--text:#faf7ff;--muted:#b8aecb;--p:#a879ff;--pink:#ff6fae;--green:#75e0b2;--warn:#ffcf80}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% -10%,#46245d 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:84px}
+header{padding:19px 17px 15px;position:sticky;top:0;z-index:5;background:#100d1beF;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:850;letter-spacing:-.5px}.logo{width:39px;height:39px;border-radius:13px;background:linear-gradient(135deg,#8b5cf6,#ec4899);display:grid;place-items:center;font-size:23px}
+.tag{font-size:10px;color:var(--green);border:1px solid #326a56;padding:3px 8px;border-radius:30px;margin-left:auto}
+main{max-width:760px;margin:auto;padding:20px 14px}.hero{padding:16px 4px 21px}.eyebrow{color:#d2b8ff;letter-spacing:1.5px;font-size:10px;font-weight:800}.hero h1{font-size:31px;line-height:1.1;letter-spacing:-1px;margin:8px 0}.hero p,.muted{color:var(--muted)}.hero p{margin:8px 0 0}
+.card{background:linear-gradient(145deg,#211b31,#181424);border:1px solid var(--line);border-radius:18px;padding:16px;margin:13px 0}.card h2{font-size:17px;margin:0 0 12px}.field{display:grid;gap:7px;margin:12px 0}.field label{font-size:11px;font-weight:800;color:#d8cce9;letter-spacing:.5px}
+textarea,input,select{width:100%;border:1px solid #49405d;border-radius:12px;background:#100d1b;color:var(--text);padding:12px;font:inherit;outline:none}textarea{min-height:100px;resize:vertical}textarea:focus,input:focus,select:focus{border-color:var(--p);box-shadow:0 0 0 3px #a879ff20}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:12px;padding:12px 15px;font-weight:800;color:white;background:linear-gradient(110deg,#8b5cf6,#d34eaa);width:100%;margin-top:7px}.btn.secondary{background:#302744;border:1px solid #514367}.btn.ghost{background:transparent;border:1px solid var(--line);color:#e8dfff}.btn:active{transform:scale(.99)}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:8;background:#171222f2;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:7px 5px max(7px,env(safe-area-inset-bottom));backdrop-filter:blur(14px)}
+nav button{background:transparent;border:0;color:#b8aecb;font-size:10px;padding:5px 2px;display:grid;gap:3px;justify-items:center}nav button span{font-size:19px}nav button.active{color:#d4b8ff}
+.page{display:none}.page.active{display:block}.result{display:none}.scene{border-top:1px solid var(--line);padding:12px 0}.scene:first-child{border-top:0}.scene h3{margin:0;color:#d8b8ff;font-size:14px}.scene p{margin:5px 0;color:#ded6eb;font-size:13px}.pill{display:inline-block;border:1px solid #57416e;background:#2a203b;border-radius:30px;padding:4px 9px;font-size:11px;color:#e3d2ff;margin:2px}.character{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.emoji{width:46px;height:46px;border-radius:14px;background:#302640;display:grid;place-items:center;font-size:26px}.character small{display:block;color:var(--muted)}
+.notice{background:#2c2134;border:1px solid #65465e;color:#f3d5e5;padding:11px;border-radius:12px;font-size:12px;margin-top:12px}.success{color:var(--green)}.muted{font-size:13px}.listitem{padding:12px 0;border-bottom:1px solid var(--line)}.listitem:last-child{border:0}.listitem b{display:block}.listitem small{color:var(--muted)}
+footer{text-align:center;color:#8d829e;font-size:11px;padding:22px}
+@media(min-width:650px){main{padding:25px}.hero h1{font-size:40px}.card{padding:20px}.row.wide{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">🍓</div>FruitDrama <span style="color:#c5a2ff">AI</span><span class="tag">100% GRATUIT</span></div></header>
+<main>
+<section class="page active" id="home">
+ <div class="hero"><div class="eyebrow">TON STUDIO DE CRÉATION MOBILE</div><h1>Des histoires fruitées.<br>Des dramas inoubliables. 🎬</h1><p>Imagine ton histoire, transforme-la en scènes et prépare tes prompts pour les outils vidéo.</p></div>
+ <div class="card"><h2>✦ Créer une histoire</h2>
+  <div class="field"><label>TON IDÉE</label><textarea id="idea" placeholder="Ex. La fraise découvre que le citron mène une double vie..."></textarea></div>
+  <div class="row"><div class="field"><label>GENRE</label><select id="genre"><option>Drama</option><option>Romance</option><option>Trahison</option><option>Suspense</option><option>Comédie</option><option>Famille</option></select></div><div class="field"><label>DURÉE</label><select id="duration"><option value="30">30 secondes</option><option value="60" selected>1 minute</option><option value="90">90 secondes</option></select></div></div>
+  <div class="field"><label>AMBIANCE</label><select id="mood"><option>Mystérieuse et cinématographique</option><option>Drôle et colorée</option><option>Émouvante</option><option>Sombre et intense</option></select></div>
+  <button class="btn" id="make">Générer mon scénario gratuitement</button>
+  <div class="result" id="storyResult"></div>
+ </div>
+ <div class="card"><h2>Comment ça marche ?</h2><p class="muted">1. Crée ton scénario. 2. Copie les prompts de scènes. 3. Génère images et clips avec les outils gratuits que tu choisis. 4. Assemble le tout dans ton éditeur mobile.</p></div>
+</section>
+<section class="page" id="cast">
+ <div class="hero"><div class="eyebrow">BIBLE DES PERSONNAGES</div><h1>Ton casting 🍇</h1><p>Des personnages de départ pour garder une identité cohérente dans ta série.</p></div>
+ <div class="card" id="castList"></div>
+ <div class="card"><h2>Créer un personnage</h2><div class="field"><label>NOM</label><input id="charName" placeholder="Ex. Madame Mangue"></div><div class="row"><div class="field"><label>FRUIT</label><select id="charFruit"><option>🍓 Fraise</option><option>🍋 Citron</option><option>🍍 Ananas</option><option>🍉 Pastèque</option><option>🍑 Pêche</option><option>🍇 Raisin</option><option>🥭 Mangue</option><option>🍌 Banane</option></select></div><div class="field"><label>PERSONNALITÉ</label><input id="charTrait" placeholder="Rusée, loyale..."></div></div><button class="btn" id="addChar">Ajouter au casting</button></div>
+</section>
+<section class="page" id="library">
+ <div class="hero"><div class="eyebrow">MES CRÉATIONS</div><h1>Ma bibliothèque</h1><p>Tes scénarios restent enregistrés sur cet appareil.</p></div>
+ <div class="card" id="saved"></div><button class="btn secondary" id="exportAll">Exporter mes projets en fichier texte</button><p class="muted">Les données sont stockées localement dans le navigateur. Effacer les données du navigateur peut les supprimer.</p>
+</section>
+<section class="page" id="help">
+ <div class="hero"><div class="eyebrow">AIDE & INSTALLATION</div><h1>Ton studio, dans ta poche.</h1></div>
+ <div class="card"><h2>Installer sur Android</h2><p class="muted">Ouvre ce site dans Chrome, touche le menu ⋮ puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».</p></div>
+ <div class="card"><h2>Générer les images et les vidéos</h2><p class="muted">Cette version gratuite prépare les histoires et les prompts. Elle ne prétend pas générer des vidéos IA gratuitement sur le serveur : les modèles vidéo demandent beaucoup de calcul. Tu peux copier les prompts et les utiliser dans un outil qui propose un quota gratuit, selon ses conditions du moment.</p><div class="notice">Aucun compte, aucune clé API, aucun abonnement et aucun paiement ne sont nécessaires pour utiliser les fonctions intégrées à cette application.</div></div>
+ <div class="card"><h2>Voix sur ton téléphone</h2><p class="muted">Si ton navigateur Android prend en charge la synthèse vocale, tu peux écouter la narration ci-dessous. La disponibilité des voix dépend de ton appareil.</p><button class="btn secondary" id="testVoice">Tester la voix du téléphone</button></div>
+ <div class="card"><h2>Confidentialité</h2><p class="muted">Les histoires et personnages sont conservés sur ton appareil. Cette version ne transmet pas les idées à un serveur IA.</p></div>
+</section>
+<footer>FruitDrama AI · Prototype gratuit hors ligne · Version mobile</footer>
+</main>
+<nav>
+ <button class="active" data-page="home"><span>✦</span>Créer</button>
+ <button data-page="cast"><span>🍒</span>Personnages</button>
+ <button data-page="library"><span>▤</span>Projets</button>
+ <button data-page="help"><span>☰</span>Aide</button>
+</nav>
+<script>
+const $=id=>document.getElementById(id);
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let projects=read("fda_projects",[]), chars=read("fda_chars",[
+{name:"Fraise",fruit:"🍓",trait:"Romantique, courageuse et loyale"},
+{name:"Citron",fruit:"🍋",trait:"Malin, mystérieux et ambitieux"},
+{name:"Ananas",fruit:"🍍",trait:"Froid, riche et calculateur"},
+{name:"Pastèque",fruit:"🍉",trait:"Drôle, protecteur et fidèle"},
+{name:"Pêche",fruit:"🍑",trait:"Élégante, secrète et rusée"}
+]);
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===b.dataset.page));window.scrollTo(0,0)});
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderChars(){$("castList").innerHTML=chars.map(c=>`<div class="character"><div class="emoji">${esc(c.fruit)}</div><div><b>${esc(c.name)}</b><small>${esc(c.trait)}</small></div></div>`).join("");}
+function renderProjects(){$("saved").innerHTML=projects.length?projects.map((p,i)=>`<div class="listitem"><b>${esc(p.title)}</b><small>${esc(p.genre)} · ${esc(p.date)}</small><button class="btn ghost" style="margin-top:8px" onclick="viewProject(${i})">Afficher le scénario</button></div>`).join(""):"<p class='muted'>Aucun projet pour le moment. Crée ta première histoire !</p>"}
+function buildStory(idea,genre,duration,mood){
+ const beats=duration===30?4:duration===60?6:8;
+ const names=chars.slice(0,3).map(c=>c.name);
+ const protagonist=names[0]||"Fraise", rival=names[1]||"Citron", witness=names[2]||"Ananas";
+ const base=[
+  ["L'accroche","Une scène intrigante ouvre l'histoire. Le personnage principal découvre un détail qui ne devrait pas exister."],
+  ["Le doute",`${protagonist} confronte ${rival}, mais reçoit une réponse qui soulève encore plus de questions.`],
+  ["La tension","Un indice inattendu apparaît. La confiance entre les personnages commence à se briser."],
+  ["La révélation",`${witness} révèle une information que personne n'était prêt à entendre.`],
+  ["Le retournement","Un nouvel élément change complètement le sens de ce qui vient de se passer."],
+  ["Le cliffhanger","Un dernier message apparaît. L'histoire s'arrête juste avant la réponse."],
+  ["Les conséquences","Les personnages doivent choisir entre la vérité et leur ancienne vie."],
+  ["La suite","Une silhouette inconnue observe la scène. Une nouvelle intrigue commence."]
+ ];
+ const each=Math.floor(duration/beats);
+ return {title:idea.trim().split(/[.!?]/)[0].slice(0,58)||"Une histoire de fruits",genre,duration,mood,idea,scenes:base.slice(0,beats).map((b,i)=>({n:i+1,title:b[0],seconds:i===beats-1?duration-each*(beats-1):each,story:b[1],visual:`Animation 3D cinématographique, personnages fruits anthropomorphes. ${mood}. ${b[1]} Plan ${i%2?"rapproché émotionnel":"large d'établissement"}, éclairage soigné, expressions lisibles, format vertical 9:16, aucun texte à l'écran.`,voice:`${i===0?"Écoute bien… ":i===beats-1?"Mais ce qu'ils ignorent, c'est que… ":""}${b[1]}`}))};
+}
+function renderStory(s){return `<div class="card"><span class="pill">${esc(s.genre)}</span><span class="pill">${s.duration} secondes</span><h2>${esc(s.title)}</h2><p class="muted">Idée : ${esc(s.idea)}</p>${s.scenes.map(x=>`<div class="scene"><h3>Scène ${x.n} · ${x.seconds}s — ${esc(x.title)}</h3><p><b>Action :</b> ${esc(x.story)}</p><p><b>Prompt visuel :</b> ${esc(x.visual)}</p><p><b>Voix off :</b> ${esc(x.voice)}</p><button class="btn ghost" onclick="copyText(decodeURIComponent('${encodeURIComponent(x.visual)}'))">Copier le prompt visuel</button></div>`).join("")}<button class="btn secondary" onclick="copyText(${JSON.stringify(s.scenes.map(x=>`SCÈNE ${x.n}\\n${x.story}\\nVISUEL: ${x.visual}\\nVOIX OFF: ${x.voice}`).join("\\n\\n"))})">Copier tout le scénario</button><button class="btn" onclick="speakText(decodeURIComponent('${encodeURIComponent(s.scenes.map(x=>x.voice).join(" "))}'))">▶ Écouter la narration</button></div>`}
+window.copyText=async t=>{try{await navigator.clipboard.writeText(t);alert("Copié !")}catch{alert("Copie non disponible sur ce navigateur.")}};
+window.speakText=t=>{if(!("speechSynthesis"in window)){alert("Synthèse vocale non disponible sur ce navigateur.");return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";speechSynthesis.speak(u)};
+window.viewProject=i=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page==="library"));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="library"));$("saved").innerHTML=renderStory(projects[i]);window.scrollTo(0,0)};
+$("make").onclick=()=>{let idea=$("idea").value.trim();if(idea.length<8){alert("Écris une idée un peu plus détaillée (8 caractères minimum).");return}let s=buildStory(idea,$("genre").value,Number($("duration").value),$("mood").value);projects.unshift({...s,date:new Date().toLocaleString("fr-FR")});write("fda_projects",projects);$("storyResult").style.display="block";$("storyResult").innerHTML=renderStory(s);renderProjects()};
+$("addChar").onclick=()=>{let name=$("charName").value.trim();if(!name){alert("Ajoute un nom.");return}chars.push({name,fruit:$("charFruit").value.split(" ")[0],trait:$("charTrait").value.trim()||"Personnalité à définir"});write("fda_chars",chars);renderChars();$("charName").value="";$("charTrait").value=""};
+$("exportAll").onclick=()=>{let text=projects.map(p=>`${p.title}\\n${p.genre} · ${p.duration}s\\n${p.scenes.map(s=>`Scène ${s.n}: ${s.story}\\nVISUEL: ${s.visual}\\nVOIX: ${s.voice}`).join("\\n")}`).join("\\n\\n----------------\\n\\n");let blob=new Blob([text||"Aucun projet"],{type:"text/plain"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="mes-fruitdrama.txt";a.click();URL.revokeObjectURL(a.href)};
+$("testVoice").onclick=()=>speakText("Bienvenue dans FruitDrama AI. Ton studio de création est prêt.");
+renderChars();renderProjects();
+if("serviceWorker"in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body></html>
