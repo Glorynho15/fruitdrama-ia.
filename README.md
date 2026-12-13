@@ -1,22 +1,37 @@
-# FruitDrama AI V3
+# FruitDrama AI V4 — architecture connectée
 
-Application web progressive (PWA) mobile-first, conçue pour Android et GitHub Pages.
+## Ce que contient ce paquet
+- `frontend/` : interface PWA mobile basée sur V3, avec test de connexion au serveur et formulaire de demande vidéo.
+- `worker/` : API Cloudflare Worker sécurisée de départ.
+- `ARCHITECTURE.md` : architecture et parcours d'installation.
 
-## Installation / mise à jour GitHub Pages
-1. Décompressez l'archive.
-2. Téléversez **le contenu** du dossier à la racine du dépôt GitHub (pas le dossier parent).
-3. Vérifiez que `index.html` est à la racine, au même niveau que `manifest.webmanifest` et `sw.js`.
-4. Dans Settings > Pages : Deploy from a branch > `main` > `/(root)` > Save.
-5. Attendez la fin du déploiement puis rechargez le site.
+## Important : état réel du moteur vidéo
+Ce paquet est un **squelette d'intégration**, pas un service de génération vidéo déjà opérationnel. Il fournit l'interface de connexion, le Worker et le contrat d'adaptation. Pour produire des vidéos IA, il faut sélectionner un fournisseur qui expose une API vidéo, vérifier ses quotas gratuits et adapter le format exact de ses requêtes/réponses. Le Worker renvoie clairement `Moteur vidéo non configuré` tant que cela n'est pas fait. Aucun faux résultat vidéo n'est affiché.
 
-## Fonctions
-- Générateur local de scénarios 30 / 60 / 90 secondes.
-- Bible de personnages avec descriptions réutilisées dans les prompts.
-- Storyboard et prompts d'images / animations au format 9:16.
-- Synthèse vocale du navigateur si une voix française est disponible.
-- Export TXT et sauvegarde JSON.
-- Checklist de production, PWA et mode hors ligne.
-- Stockage local du navigateur, sans compte ni clé API.
+## Architecture
+Android/Chrome PWA -> Frontend GitHub Pages -> Cloudflare Worker -> fournisseur IA vidéo externe.
+Les clés API restent dans les secrets Cloudflare, jamais dans le JavaScript public.
 
-## Limites honnêtes
-L'application ne génère pas directement les fichiers image ou vidéo par IA. Elle crée les scripts et prompts, puis permet de les utiliser dans des services externes. Les offres gratuites de ces services sont variables et peuvent exiger un compte, un quota ou un appareil plus puissant. Les données sont conservées localement sur cet appareil/navigateur et ne sont pas synchronisées.
+## Étape 1 — Publier l'interface
+Téléverse le contenu de `frontend/` à la racine du dépôt GitHub Pages. `index.html` doit être à la racine.
+
+## Étape 2 — Créer le Worker (nécessite un ordinateur ou un terminal cloud/Android)
+1. Crée un compte Cloudflare.
+2. Installe Wrangler dans un environnement Node.js : `npm install -g wrangler`.
+3. Dans le dossier `worker/`, connecte-toi : `npx wrangler login`.
+4. Déploie : `npx wrangler deploy`.
+5. Ajoute les secrets, uniquement après avoir choisi un fournisseur API compatible :
+   - `npx wrangler secret put VIDEO_PROVIDER_API_KEY`
+   - `npx wrangler secret put VIDEO_PROVIDER_URL`
+6. Le nom du Worker et son URL seront affichés par Wrangler.
+
+## Étape 3 — Connecter l'application
+Ouvre l'onglet « Outils gratuits » dans FruitDrama AI V4, colle l'URL du Worker et appuie sur « Tester la connexion ».
+
+## Contrat fournisseur
+Le Worker attend une URL HTTPS d'API et transmet :
+`{ "prompt": "...", "aspect_ratio": "9:16" }`
+Beaucoup de fournisseurs utilisent des schémas asynchrones (réponse job ID puis polling puis téléchargement). Pour ces fournisseurs, il faut écrire un adaptateur spécifique avant de pouvoir livrer automatiquement un MP4. Ne colle pas un endpoint arbitraire sans vérifier la documentation officielle.
+
+## Gratuité et quotas
+Le Worker peut tourner dans les limites gratuites Cloudflare. Le calcul vidéo reste chez le fournisseur externe et peut être payant ou limité. Vérifie toujours le prix, les crédits, la durée maximale, les droits commerciaux, et les conditions d'utilisation avant d'activer le moteur.

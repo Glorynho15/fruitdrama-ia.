@@ -1,0 +1,9 @@
+name = "fruitdrama-ai-v4-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+VIDEO_PROVIDER_NAME = "à configurer"
+# Do NOT put API keys in this file. Use:
+# npx wrangler secret put VIDEO_PROVIDER_API_KEY
+# npx wrangler secret put VIDEO_PROVIDER_URL

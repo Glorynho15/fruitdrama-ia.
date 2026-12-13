@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#17131f">
-<meta name="description" content="FruitDrama AI V3 — studio mobile gratuit pour créer des histoires de fruits dramatiques pour TikTok.">
+<meta name="description" content="FruitDrama AI V4 — studio mobile gratuit pour créer des histoires de fruits dramatiques pour TikTok.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<title>FruitDrama AI V3</title>
+<title>FruitDrama AI V4</title>
 <style>
 :root{--bg:#100e16;--panel:#1c1925;--panel2:#24202f;--text:#f7f2fb;--muted:#b8afc4;--line:#393244;--pink:#f08bb4;--gold:#f4c979;--green:#8bd7b0;--red:#ff9d9d;--radius:18px}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 0%,#38233b 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
@@ -24,7 +24,7 @@ nav{display:flex;gap:7px;overflow:auto;padding:4px 0 12px;scrollbar-width:none}n
 </head>
 <body>
 <div class="app">
-<header><div class="brand"><div class="logo">🍓</div><div><h1>FruitDrama AI <span style="color:var(--pink)">V3</span></h1><small>Ton studio de création Fruit Drama</small></div></div><span class="pill">100% gratuit*</span></header>
+<header><div class="brand"><div class="logo">🍓</div><div><h1>FruitDrama AI <span style="color:var(--pink)">V3</span></h1><small>Ton studio de création Fruit Drama</small></div></div><span class="pill">V4 · Connecté</span></header>
 <section class="hero"><div class="eyebrow">Studio créatif mobile</div><h2>Des histoires de fruits.<br>Des émotions XXL.</h2><p>Imagine tes personnages, écris ton drama, prépare les scènes et organise ton prochain TikTok vertical.</p><div class="stats"><span class="stat">📱 Android</span><span class="stat">🎬 Format 9:16</span><span class="stat">💾 Sauvegarde locale</span></div></section>
 <nav id="tabs">
 <button class="active" data-tab="create">✨ Création</button><button data-tab="cast">🍎 Personnages</button><button data-tab="scenes">🎞️ Scènes</button><button data-tab="studio">🎙️ Studio</button><button data-tab="resources">🌐 Outils gratuits</button>
@@ -56,6 +56,13 @@ nav{display:flex;gap:7px;overflow:auto;padding:4px 0 12px;scrollbar-width:none}n
 <div class="panel"><h3>Réglages de publication</h3><div class="grid"><div class="field"><label>Format</label><input value="Vertical 9:16 (1080 × 1920)" readonly></div><div class="field"><label>Durée cible</label><input id="studioDuration" value="60 secondes" readonly></div></div><div class="notice"><strong>Conseil :</strong> garde une accroche forte dès les premières secondes, des plans courts, des sous-titres lisibles et une fin qui donne envie de commenter.</div></div>
 </section>
 <section id="resources" class="tab hidden">
+<div class="panel"><h3>Connexion Internet & moteur vidéo</h3><p class="sub">Connecte l'application à ton serveur sécurisé. La clé du fournisseur IA doit rester côté serveur, jamais dans cette page.</p>
+<div class="field"><label for="apiUrl">Adresse du serveur FruitDrama V4 (Cloudflare Worker)</label><input id="apiUrl" placeholder="https://ton-worker.ton-compte.workers.dev"></div>
+<div class="actions"><button class="btn" id="testApi">Tester la connexion</button><span class="small" id="apiStatus">Serveur non configuré.</span></div>
+<div class="field"><label for="videoPrompt">Prompt de la scène à animer</label><textarea id="videoPrompt" placeholder="Décris la scène à générer…"></textarea></div>
+<div class="actions"><button class="btn gold" id="requestVideo">Envoyer une demande vidéo</button></div>
+<div id="jobResult" class="notice" style="margin-top:12px">La génération réelle nécessite un fournisseur vidéo configuré sur le serveur et un quota disponible.</div>
+</div>
 <div class="panel"><h3>Outils externes à tester</h3><p class="sub">FruitDrama AI prépare tes contenus. Ces services peuvent aider à créer les images, vidéos ou le montage. Leurs offres gratuites peuvent changer.</p>
 <div class="card resource"><div><b>Hugging Face Spaces</b><div class="small">Démonstrations communautaires d'IA image / vidéo. Quotas variables.</div></div><a href="https://huggingface.co/spaces" target="_blank" rel="noopener">Ouvrir ↗</a></div>
 <div class="card resource"><div><b>CapCut</b><div class="small">Montage vertical, voix, sous-titres et effets. Certaines fonctions sont payantes.</div></div><a href="https://www.capcut.com/" target="_blank" rel="noopener">Ouvrir ↗</a></div>
@@ -66,7 +73,7 @@ nav{display:flex;gap:7px;overflow:auto;padding:4px 0 12px;scrollbar-width:none}n
 </section>
 </main>
 </div>
-<div class="bottom"><span>FruitDrama AI V3 · Application indépendante · *L'application est gratuite ; les services externes peuvent être limités ou payants.</span></div>
+<div class="bottom"><span>FruitDrama AI V4 · Application indépendante · *L'application est gratuite ; les services externes peuvent être limités ou payants.</span></div>
 <script>
 const $=id=>document.getElementById(id);
 const STORE='fruitdrama_v3_data';
@@ -118,6 +125,13 @@ $('download').onclick=()=>{let content=storyText()+'\n\nPERSONNAGES\n'+data.char
 function downloadFile(name,content,type){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 $('backup').onclick=()=>downloadFile('fruitdrama-sauvegarde.json',JSON.stringify(data,null,2),'application/json');
 $('clearData').onclick=()=>{if(confirm('Effacer tous les personnages, histoires et scènes enregistrés sur cet appareil ?')){localStorage.removeItem(STORE);data={characters:[],story:null,scenes:[],checks:{}};renderChars();renderScenes();$('storyPanel').classList.add('hidden');renderChecks();alert('Données locales effacées.')}};
+
+const apiSaved=localStorage.getItem('fruitdrama_v4_api')||'';
+$('apiUrl').value=apiSaved;
+function apiBase(){return $('apiUrl').value.trim().replace(/\/+$/,'')}
+$('testApi').onclick=async()=>{const base=apiBase();if(!base){$('apiStatus').textContent='Ajoute l’adresse du serveur.';return}localStorage.setItem('fruitdrama_v4_api',base);$('apiStatus').textContent='Connexion…';try{const r=await fetch(base+'/api/health');const j=await r.json();$('apiStatus').textContent=r.ok?'Connecté · '+(j.provider||'serveur prêt'):'Serveur joignable, configuration à vérifier';$('apiStatus').style.color=r.ok?'#8bd7b0':'#ff9d9d'}catch(e){$('apiStatus').textContent='Connexion impossible. Vérifie l’URL et le déploiement du Worker.';$('apiStatus').style.color='#ff9d9d'}};
+$('requestVideo').onclick=async()=>{const base=apiBase(),prompt=$('videoPrompt').value.trim();if(!base){$('jobResult').textContent='Configure d’abord l’adresse de ton Worker.';return}if(!prompt){$('jobResult').textContent='Écris une description de scène.';return}$('jobResult').textContent='Envoi de la demande…';try{const r=await fetch(base+'/api/video',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,aspect_ratio:'9:16'})});const j=await r.json();$('jobResult').textContent=j.message||j.error||JSON.stringify(j);if(j.status==='queued'&&j.job_id)$('jobResult').textContent='Demande enregistrée : '+j.job_id+'. '+(j.message||'')}catch(e){$('jobResult').textContent='Erreur réseau : impossible de joindre le serveur.'}};
+
 showStory();renderChars();renderScenes();renderChecks();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
