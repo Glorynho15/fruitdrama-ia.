@@ -1,11 +1,12 @@
 {
-  "name": "FruitDrama AI",
-  "short_name": "FruitDrama",
+  "name": "FruitDrama AI V3",
+  "short_name": "FruitDrama V3",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#100d1b",
-  "theme_color": "#100d1b",
+  "background_color": "#100e16",
+  "theme_color": "#17131f",
+  "description": "Studio gratuit de création Fruit Drama pour TikTok.",
   "icons": [
     {
       "src": "assets/icon.svg",
