@@ -108,7 +108,69 @@ function buildStory(){
  showStory();data.scenes=[];persist();$('sceneList').innerHTML='<div class="empty">Histoire créée. Appuie sur « Générer les scènes ».</div>';tab('create');
 }
 function showStory(){if(!data.story)return;$('storyPanel').classList.remove('hidden');$('storyTitle').textContent=data.story.title;$('storyMeta').textContent=`${data.story.genre} · ${data.story.duration} secondes · ${data.story.tone}`;$('hook').value=data.story.hook;$('narration').value=data.story.narration;$('cta').value=data.story.cta;$('studioDuration').value=data.story.duration+' secondes'}
-$('generate').onclick=buildStory;
+$('generate').onclick=generateStoryWithAI;
+
+async function generateStoryWithAI(){
+  const base=apiBase();
+  if(!base){
+    alert("Configure d'abord l'adresse du Worker dans Outils gratuits.");
+    tab('resources');
+    return;
+  }
+
+  const theme=$('idea').value.trim() ||
+    $('genre').value + ", ambiance " + $('tone').value +
+    ", fin : " + $('ending').value;
+
+  const duration=Number($('duration').value);
+  $('generate').disabled=true;
+  $('generate').textContent="Création de ton histoire...";
+
+  try{
+    const response=await fetch(base+'/api/generate-script',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({theme,duration})
+    });
+
+    const result=await response.json();
+
+    if(!response.ok || !result.success){
+      throw new Error(result.error || "Erreur de génération.");
+    }
+
+    const script=typeof result.script==="string"
+      ? result.script
+      : JSON.stringify(result.script,null,2);
+
+    data.story={
+      title:"Mon nouveau Fruit Drama",
+      genre:$('genre').value,
+      duration,
+      tone:$('tone').value,
+      ending:$('ending').value,
+      hook:"Une histoire pleine de secrets et de rebondissements...",
+      narration:script,
+      cta:"Et toi, qu'aurais-tu fait à sa place ?"
+    };
+
+    data.scenes=[];
+    persist();
+    showStory();
+
+    $('sceneList').innerHTML=
+      '<div class="empty">Histoire créée. Préparation des scènes...</div>';
+
+    createScenes();
+    tab('scenes');
+
+  }catch(error){
+    alert("Erreur : "+error.message);
+  }finally{
+    $('generate').disabled=false;
+    $('generate').textContent="Générer mon histoire";
+  }
+}
 $('sample').onclick=()=>{$('idea').value='Une fraise découvre que son fiancé cache une seconde vie.';$('genre').value='Trahison amoureuse';buildStory()};
 $('saveStory').onclick=()=>{if(!data.story)return;data.story.hook=$('hook').value;data.story.narration=$('narration').value;data.story.cta=$('cta').value;persist();alert('Histoire enregistrée sur cet appareil.')};
 function storyText(){if(!data.story)return'';return `${data.story.title}\n${data.story.genre} · ${data.story.duration}s\n\nACCROCHE\n${$('hook').value}\n\nNARRATION\n${$('narration').value}\n\nCONCLUSION\n${$('cta').value}`}
