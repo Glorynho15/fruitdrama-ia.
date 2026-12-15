@@ -48,9 +48,17 @@ nav{display:flex;gap:7px;overflow:auto;padding:4px 0 12px;scrollbar-width:none}n
 <button class="btn" id="addChar">Ajouter le personnage</button></div><div id="characters"><div class="empty">Aucun personnage enregistré pour le moment.</div></div>
 </section>
 <section id="scenes" class="tab hidden">
-<div class="panel"><h3>Storyboard & prompts</h3><p class="sub">Génère des scènes verticales cohérentes à partir de ton histoire et de ta bible des personnages.</p><div class="notice">Astuce : ajoute d'abord tes personnages. Les descriptions enregistrées seront intégrées automatiquement aux prompts.</div><div class="actions"><button class="btn" id="buildScenes">Générer / actualiser les scènes</button><button class="btn secondary" id="copyAllPrompts">Copier tous les prompts</button></div></div><div id="sceneList"><div class="empty">Crée une histoire puis génère les scènes.</div></div>
-</section>
-<section id="studio" class="tab hidden">
+<div class="panel"><h3>Storyboard & prompts</h3><p class="sub">Génère des scènes verticales cohérentes à partir de ton histoire et de ta bible des personnages.</p><div class="notice">Astuce : ajoute d'abord tes personnages. Les descriptions enregistrées seront intégrées automatiquement aux prompts.</div><div class="actions"><button class="btn" id="buildScenes">Générer / actualiser les scènes</button><button class="btn secondary" id="copyAllPrompts">Copier tous les prompts</button></div></div><div class="panel">
+  <h3>Images automatiques</h3>
+  <p class="sub">Les images de tes scènes seront générées automatiquement avec Cloudflare FLUX.</p>
+  <div id="imageProgress" class="notice">En attente de génération.</div>
+  <div class="actions">
+    <button class="btn gold" id="generateImages">Générer les images</button>
+  </div>
+</div>
+<div id="sceneList">
+  <div class="empty">Crée une histoire puis génère les scènes.</div>
+</div>
 <div class="panel"><h3>Studio voix & montage</h3><p class="sub">Prépare la narration et vérifie ton montage avant publication.</p><div class="field"><label>Voix de narration</label><select id="voiceSelect"><option value="">Voix par défaut du téléphone</option></select></div><div class="actions"><button class="btn" id="speak">▶ Écouter la narration</button><button class="btn secondary" id="stopSpeak">■ Arrêter</button><button class="btn secondary" id="download">Exporter le projet (.txt)</button></div><p class="small" id="voiceStatus">La synthèse vocale dépend des voix installées sur ton téléphone et de la compatibilité de Chrome.</p></div>
 <div class="panel"><h3>Checklist de production TikTok</h3><p class="sub">Coche les étapes au fur et à mesure.</p><div id="checklist"></div><div class="actions"><button class="btn secondary" id="resetChecks">Réinitialiser la checklist</button></div></div>
 <div class="panel"><h3>Réglages de publication</h3><div class="grid"><div class="field"><label>Format</label><input value="Vertical 9:16 (1080 × 1920)" readonly></div><div class="field"><label>Durée cible</label><input id="studioDuration" value="60 secondes" readonly></div></div><div class="notice"><strong>Conseil :</strong> garde une accroche forte dès les premières secondes, des plans courts, des sous-titres lisibles et une fin qui donne envie de commenter.</div></div>
