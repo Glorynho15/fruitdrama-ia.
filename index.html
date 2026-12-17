@@ -183,22 +183,41 @@ function copy(s){if(navigator.clipboard&&navigator.clipboard.writeText){navigato
 function fallbackCopy(s){let a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();try{document.execCommand('copy');alert('Copié !')}catch(e){alert('Copie impossible sur ce navigateur.')}a.remove()}
 $('addChar').onclick=()=>{let c={id:Date.now(),name:$('charName').value.trim(),fruit:$('charFruit').value,role:$('charRole').value,age:$('charAge').value.trim(),look:$('charLook').value.trim(),personality:$('charPersonality').value.trim()};if(!c.name||!c.look){alert('Ajoute au minimum un nom et une apparence.');return}data.characters.push(c);persist();renderChars();['charName','charAge','charLook','charPersonality'].forEach(id=>$(id).value='')};
 function renderChars(){let root=$('characters');if(!data.characters.length){root.innerHTML='<div class="empty">Aucun personnage enregistré pour le moment.</div>';return}root.innerHTML=data.characters.map(c=>`<div class="card"><div class="cardhead"><h4>${esc(c.name)} · ${esc(c.fruit)}</h4><button class="btn danger" data-del="${c.id}">Supprimer</button></div><div class="muted">${esc(c.role)} · ${esc(c.age)}</div><p>${esc(c.look)}</p><div class="small">Personnalité : ${esc(c.personality||'Non précisée')}</div></div>`).join('');root.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{data.characters=data.characters.filter(c=>c.id!=b.dataset.del);persist();renderChars()})}
-function createScenes(){if(!data.story){alert('Crée d’abord une histoire.');return}let paragraphs=data.story.narration.split(/\n\s*\n/).filter(Boolean);let chars=data.characters.map(c=>`${c.name}, ${c.fruit} anthropomorphe, ${c.age}, ${c.look}, personnalité ${c.personality}.`).join(' ');data.scenes=paragraphs.map((p,i)=>({text:p,image:`Plan vertical 9:16, scène ${i+1}, animation 3D cinématographique de film familial, ${chars} ${p} Éclairage dramatique doux, expressions faciales lisibles, composition soignée, arrière-plan détaillé, profondeur de champ, couleurs riches mais pas trop saturées, aucun texte, aucun sous-titre, personnage cohérent avec les scènes précédentes.`,motion:`Animation vidéo verticale 9:16 de 4 à 6 secondes. ${p} Mouvement de caméra lent et cinématographique, expressions naturelles, gestes fluides, conserver exactement le même design, les mêmes vêtements et les mêmes couleurs des personnages. Pas de changement de visage, pas de texte à l'écran.`}));persist();
-renderScenes();async function generateSceneImages(){
-  const base=apiBase();
 
-  if(!base){
-    $('imageProgress').textContent="Configure d'abord le serveur dans Outils gratuits.";
+function createScenes(){
+  if(!data.story){
+    alert("Crée d'abord une histoire.");
     return;
   }
 
-  if(!data.scenes.length){
-    $('imageProgress').textContent="Aucune scène disponible.";
+  const paragraphs=data.story.narration
+    .split(/\n\s*\n/)
+    .filter(Boolean);
+
+  const chars=data.characters.map(c =>
+    `${c.name}, ${c.fruit} anthropomorphe, ${c.age}, ${c.look}, personnalité ${c.personality}.`
+  ).join(" ");
+
+  data.scenes=paragraphs.slice(0,5).map((p,i)=>({
+    text:p,
+    image:`Plan vertical 9:16, scène ${i+1}, animation 3D cinématographique, ${chars} ${p} Éclairage dramatique doux, expressions faciales lisibles, couleurs modérées, aucun texte, aucun sous-titre, personnages cohérents.`,
+    motion:`Animation vidéo verticale 9:16. ${p} Mouvement de caméra lent, expressions naturelles, gestes fluides, conserver le même design des personnages.`
+  }));
+
+  persist();
+  renderScenes();
+  generateSceneImages();
+}
+
+async function generateSceneImages(){
+  const base=apiBase();
+
+  if(!base || !data.scenes.length){
+    $('imageProgress').textContent="Configure le serveur et crée d'abord les scènes.";
     return;
   }
 
   const scenes=data.scenes.slice(0,5);
-
   $('generateImages').disabled=true;
 
   try{
@@ -227,6 +246,16 @@ renderScenes();async function generateSceneImages(){
 
   }catch(error){
     $('imageProgress').textContent=
+      "Erreur : "+error.message;
+
+  }finally{
+    $('generateImages').disabled=false;
+  }
+}
+
+$('generateImages').onclick=generateSceneImages;
+$('buildScenes').onclick=()=>createScenes();
+
       "Erreur : "+error.message+". Tu peux relancer la génération.";
 
   }finally{
