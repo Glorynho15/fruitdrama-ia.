@@ -207,48 +207,62 @@ function createScenes(){
   persist();
   renderScenes();
   generateSceneImages();
-}
 
 async function generateSceneImages(){
-  const base=apiBase();
+  const base = apiBase();
 
   if(!base || !data.scenes.length){
-    $('imageProgress').textContent="Configure le serveur et crée d'abord les scènes.";
+    $('imageProgress').textContent =
+      "Configure le serveur et crée d'abord les scènes.";
     return;
   }
 
-  const scenes=data.scenes.slice(0,5);
-  $('generateImages').disabled=true;
+  const scenes = data.scenes.slice(0,5);
+  $('generateImages').disabled = true;
 
   try{
-    for(let i=0;i<scenes.length;i++){
-      $('imageProgress').textContent=
+    for(let i=0; i<scenes.length; i++){
+      $('imageProgress').textContent =
         `Génération de l'image ${i+1}/${scenes.length}...`;
 
-      const response=await fetch(base+'/api/generate-image',{
+      const response = await fetch(base+'/api/generate-image',{
         method:'POST',
         headers:{'Content-Type':'application/json'},
         body:JSON.stringify({prompt:scenes[i].image})
       });
 
-      const result=await response.json();
+      const result = await response.json();
 
       if(!response.ok || !result.success || !result.image){
         throw new Error(result.error || "Image non reçue.");
       }
 
-      data.scenes[i].generatedImage=result.image;
+      data.scenes[i].generatedImage = result.image;
       renderScenes();
-   
+    }
+
+    $('imageProgress').textContent =
+      `Terminé ! ${scenes.length} images générées.`;
+
+  }catch(error){
+    $('imageProgress').textContent =
+      "Erreur : " + error.message;
+
+  }finally{
+    $('generateImages').disabled = false;
+  }
+}
+
 function renderScenes(){
-  let root=$('sceneList');
+  const root = $('sceneList');
 
   if(!data.scenes.length){
-    root.innerHTML='<div class="empty">Aucune scène.</div>';
+    root.innerHTML =
+      '<div class="empty">Aucune scène. Crée une histoire puis génère les scènes.</div>';
     return;
   }
 
-  root.innerHTML=data.scenes.map((s,i)=>`
+  root.innerHTML = data.scenes.map((s,i)=>`
     <div class="panel">
       <div class="cardhead">
         <h3>Scène ${i+1}</h3>
@@ -297,15 +311,19 @@ function renderScenes(){
   });
 
   root.querySelectorAll('[data-copyimg]').forEach(b=>{
-    b.onclick=()=>copy(data.scenes[+b.dataset.copyimg].image);
+    b.onclick=()=>{
+      copy(data.scenes[+b.dataset.copyimg].image);
+    };
   });
 
   root.querySelectorAll('[data-copyvid]').forEach(b=>{
-    b.onclick=()=>copy(data.scenes[+b.dataset.copyvid].motion);
+    b.onclick=()=>{
+      copy(data.scenes[+b.dataset.copyvid].motion);
+    };
   });
 }
 
-function renderScenes(){let root=$('sceneList');if(!data.scenes.length){root.innerHTML='<div class="empty">Aucune scène. Crée une histoire puis génère les scènes.</div>';return}root.innerHTML=data.scenes.map((s,i)=>`<div class="panel"><div class="cardhead"><h3>Scène ${i+1}</h3><span class="tag">9:16</span></div><div class="field"><label>Action / narration</label><textarea data-text="${i}">${esc(s.text)}</textarea></div><div class="field"><label>Prompt d’image</label><div class="promptbox" id="imgp${i}">${esc(s.image)}</div><button class="btn secondary" data-copyimg="${i}">Copier le prompt image</button></div><div class="field"><label>Prompt d’animation</label><div class="promptbox" id="vidp${i}">${esc(s.motion)}</div><button class="btn secondary" data-copyvid="${i}">Copier le prompt vidéo</button></div></div>`).join('');root.querySelectorAll('[data-text]').forEach(t=>t.onchange=()=>{data.scenes[+t.dataset.text].text=t.value;persist()});root.querySelectorAll('[data-copyimg]').forEach(b=>b.onclick=()=>copy(data.scenes[+b.dataset.copyimg].image));root.querySelectorAll('[data-copyvid]').forEach(b=>b.onclick=()=>copy(data.scenes[+b.dataset.copyvid].motion))}
+$('generateImages').onclick = generateSceneImages;
 $('copyAllPrompts').onclick=()=>copy(data.scenes.map((s,i)=>`SCÈNE ${i+1}\nIMAGE : ${s.image}\nVIDÉO : ${s.motion}`).join('\n\n'));
 $('speak').onclick=()=>{let text=$('narration').value||data.story?.narration;if(!text){alert('Crée une histoire avant de lancer la voix.');return}if(!('speechSynthesis'in window)){alert('La synthèse vocale n’est pas disponible dans ce navigateur.');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='fr-FR';let v=speechSynthesis.getVoices().find(x=>x.name===$('voiceSelect').value);if(v)u.voice=v;speechSynthesis.speak(u)};
 $('stopSpeak').onclick=()=>{if('speechSynthesis'in window)speechSynthesis.cancel()};
