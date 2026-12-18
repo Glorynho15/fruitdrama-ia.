@@ -50,7 +50,7 @@ nav{display:flex;gap:7px;overflow:auto;padding:4px 0 12px;scrollbar-width:none}n
 <section id="scenes" class="tab hidden">
 <div class="panel"><h3>Storyboard & prompts</h3><p class="sub">Génère des scènes verticales cohérentes à partir de ton histoire et de ta bible des personnages.</p><div class="notice">Astuce : ajoute d'abord tes personnages. Les descriptions enregistrées seront intégrées automatiquement aux prompts.</div><div class="actions"><button class="btn" id="buildScenes">Générer / actualiser les scènes</button><button class="btn secondary" id="copyAllPrompts">Copier tous les prompts</button></div></div><div class="panel">
   <h3>Images automatiques</h3>
-  <p class="sub">Les images de tes scènes seront générées automatiquement avec Cloudflare FLUX.</p>
+  <p class="sub">Génère les images avec Cloudflare FLUX uniquement lorsque tu appuies sur le bouton. Chaque image consomme le quota disponible.</p>
   <div id="imageProgress" class="notice">En attente de génération.</div>
   <div class="actions">
     <button class="btn gold" id="generateImages">Générer les images</button>
@@ -72,7 +72,7 @@ nav{display:flex;gap:7px;overflow:auto;padding:4px 0 12px;scrollbar-width:none}n
 <div class="actions"><button class="btn" id="testApi">Tester la connexion</button><span class="small" id="apiStatus">Serveur non configuré.</span></div>
 <div class="field"><label for="videoPrompt">Prompt de la scène à animer</label><textarea id="videoPrompt" placeholder="Décris la scène à générer…"></textarea></div>
 <div class="actions"><button class="btn gold" id="requestVideo">Envoyer une demande vidéo</button></div>
-<div id="jobResult" class="notice" style="margin-top:12px">La génération réelle nécessite un fournisseur vidéo configuré sur le serveur et un quota disponible.</div>
+<div id="jobResult" class="notice" style="margin-top:12px">Le moteur vidéo n’est pas encore activé sur le serveur. Les images FLUX et les prompts vidéo restent disponibles.</div>
 </div>
 <div class="panel"><h3>Outils externes à tester</h3><p class="sub">FruitDrama AI prépare tes contenus. Ces services peuvent aider à créer les images, vidéos ou le montage. Leurs offres gratuites peuvent changer.</p>
 <div class="card resource"><div><b>Hugging Face Spaces</b><div class="small">Démonstrations communautaires d'IA image / vidéo. Quotas variables.</div></div><a href="https://huggingface.co/spaces" target="_blank" rel="noopener">Ouvrir ↗</a></div>
@@ -90,7 +90,25 @@ const $=id=>document.getElementById(id);
 const STORE='fruitdrama_v3_data';
 let data={characters:[],story:null,scenes:[],checks:{}};
 try{data={...data,...JSON.parse(localStorage.getItem(STORE)||'{}')}}catch(e){}
-function persist(){localStorage.setItem(STORE,JSON.stringify(data))}
+function persist(){
+  try{
+    localStorage.setItem(STORE,JSON.stringify(data));
+    return true;
+  }catch(error){
+    // Les images base64 peuvent dépasser le quota du navigateur.
+    try{
+      const backup=JSON.parse(JSON.stringify(data));
+      backup.scenes=(backup.scenes||[]).map(scene=>{delete scene.generatedImage;return scene});
+      localStorage.setItem(STORE,JSON.stringify(backup));
+      const status=$('imageProgress');
+      if(status) status.textContent='Projet sauvegardé. Attention : les images sont conservées jusqu’à la fermeture ou l’actualisation de cette page, car le stockage du navigateur est plein.';
+      return false;
+    }catch(secondError){
+      alert('Le stockage du navigateur est plein. Exporte une sauvegarde puis libère de l’espace dans les données du site.');
+      return false;
+    }
+  }
+}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function tab(name){document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(name).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
@@ -112,6 +130,7 @@ function buildStory(){
 }
 function showStory(){if(!data.story)return;$('storyPanel').classList.remove('hidden');$('storyTitle').textContent=data.story.title;$('storyMeta').textContent=`${data.story.genre} · ${data.story.duration} secondes · ${data.story.tone}`;$('hook').value=data.story.hook;$('narration').value=data.story.narration;$('cta').value=data.story.cta;$('studioDuration').value=data.story.duration+' secondes'}
 $('generate').onclick=generateStoryWithAI;
+function durationWord(value){return String(value)}
 
 async function generateStoryWithAI(){
   const base=apiBase();
@@ -121,9 +140,11 @@ async function generateStoryWithAI(){
     return;
   }
 
-  const theme=$('idea').value.trim() ||
-    $('genre').value + ", ambiance " + $('tone').value +
-    ", fin : " + $('ending').value;
+  const idea=$('idea').value.trim();
+  const theme=(idea || $('genre').value) +
+    ", ambiance " + $('tone').value +
+    ", fin : " + $('ending').value +
+    `. Écris une narration en français conçue pour environ ${durationWord($('duration').value)} secondes, avec une accroche immédiate, une progression claire, des scènes visuelles et une conclusion adaptée. Vise environ ${Math.round(Number($('duration').value)*2.2)} à ${Math.round(Number($('duration').value)*2.6)} mots. Ne prétends pas garantir une durée exacte.`;
 
   const duration=Number($('duration').value);
   $('generate').disabled=true;
@@ -162,7 +183,7 @@ async function generateStoryWithAI(){
     showStory();
 
     $('sceneList').innerHTML=
-      '<div class="empty">Histoire créée. Préparation des scènes...</div>';
+      '<div class="empty">Histoire créée. Préparation du storyboard...</div>';
 
     createScenes();
     tab('scenes');
@@ -184,33 +205,45 @@ function fallbackCopy(s){let a=document.createElement('textarea');a.value=s;docu
 $('addChar').onclick=()=>{let c={id:Date.now(),name:$('charName').value.trim(),fruit:$('charFruit').value,role:$('charRole').value,age:$('charAge').value.trim(),look:$('charLook').value.trim(),personality:$('charPersonality').value.trim()};if(!c.name||!c.look){alert('Ajoute au minimum un nom et une apparence.');return}data.characters.push(c);persist();renderChars();['charName','charAge','charLook','charPersonality'].forEach(id=>$(id).value='')};
 function renderChars(){let root=$('characters');if(!data.characters.length){root.innerHTML='<div class="empty">Aucun personnage enregistré pour le moment.</div>';return}root.innerHTML=data.characters.map(c=>`<div class="card"><div class="cardhead"><h4>${esc(c.name)} · ${esc(c.fruit)}</h4><button class="btn danger" data-del="${c.id}">Supprimer</button></div><div class="muted">${esc(c.role)} · ${esc(c.age)}</div><p>${esc(c.look)}</p><div class="small">Personnalité : ${esc(c.personality||'Non précisée')}</div></div>`).join('');root.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{data.characters=data.characters.filter(c=>c.id!=b.dataset.del);persist();renderChars()})}
 
+function splitNarrationIntoScenes(narration){
+  let parts=String(narration||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+  if(parts.length<=1){
+    parts=String(narration||'').replace(/\s+/g,' ').match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[];
+    parts=parts.map(x=>x.trim()).filter(Boolean);
+  }
+  if(!parts.length) return [];
+  const count=Math.min(5,parts.length);
+  const groups=Array.from({length:count},()=>[]);
+  parts.forEach((part,index)=>groups[Math.min(count-1,Math.floor(index*count/parts.length))].push(part));
+  return groups.map(group=>group.join(' ')).filter(Boolean);
+}
+
 function createScenes(){
   if(!data.story){
     alert("Crée d'abord une histoire.");
     return;
   }
 
-  // Découpe la narration en cinq scènes maximum.
-  const paragraphs = data.story.narration
-    .split(/\n\s*\n/)
-    .map(p => p.trim())
-    .filter(Boolean);
+  const chunks=splitNarrationIntoScenes(data.story.narration);
+  if(!chunks.length){
+    alert("L'histoire ne contient pas de narration. Ajoute du texte avant de créer les scènes.");
+    return;
+  }
 
-  const chars = data.characters.map(c =>
-    `${c.name}, ${c.fruit} anthropomorphe, ${c.age}, ${c.look}, personnalité ${c.personality}.`
-  ).join(" ");
+  const chars=data.characters.map(c=>
+    `${c.name}, fruit ${c.fruit} anthropomorphe, ${c.age||'jeune adulte'}, ${c.look}, personnalité ${c.personality||'non précisée'}.`
+  ).join(' ');
+  const characterGuide=chars || 'Personnages-fruits anthropomorphes expressifs, conserver une apparence cohérente entre les scènes.';
 
-  data.scenes = paragraphs.slice(0,5).map((p,i)=>({
-    text:p,
-    image:`Image verticale 9:16, scène ${i+1}, animation 3D cinématographique, ${chars} ${p} Éclairage dramatique doux, expressions faciales lisibles, couleurs modérées et légèrement désaturées, aucun texte, aucun sous-titre, personnages cohérents.`,
-    motion:`Animation vidéo verticale 9:16. ${p} Mouvement de caméra lent, expressions naturelles, gestes fluides, conserver le même design des personnages.`
+  data.scenes=chunks.map((paragraph,i)=>({
+    text:paragraph,
+    image:`Image verticale 9:16, scène ${i+1} sur ${chunks.length}, image fixe de film d'animation 3D cinématographique. ${characterGuide} Action représentée : ${paragraph} Composition claire, expressions faciales lisibles, éclairage dramatique doux, couleurs modérées légèrement désaturées, détails soignés, aucun texte, aucun sous-titre, aucun filigrane. Garder exactement le même design des personnages.`,
+    motion:`Prompt d'animation vidéo verticale 9:16 : ${paragraph} Les personnages gardent exactement le même design et les mêmes vêtements. Mouvement de caméra lent et fluide, gestes naturels, expressions lisibles, animation cinématographique. Aucun texte à l'écran.`
   }));
 
   persist();
   renderScenes();
-
-  // Lance la génération automatiquement après la création du storyboard.
-  generateSceneImages();
+  $('imageProgress').textContent=`Storyboard prêt : ${data.scenes.length} scènes. Les images ne seront générées que lorsque tu appuieras sur « Générer les images ».`;
 }
 
 async function generateSceneImages(){
@@ -231,6 +264,8 @@ async function generateSceneImages(){
   const scenes = data.scenes.slice(0,5);
   const button = $('generateImages');
   button.disabled = true;
+  const oldLabel=button.textContent;
+  button.textContent='Génération en cours…';
 
   try{
     for(let i=0; i<scenes.length; i++){
@@ -272,7 +307,7 @@ async function generateSceneImages(){
       .filter(s => Boolean(s.generatedImage)).length;
 
     $('imageProgress').textContent =
-      `Terminé : ${done}/${scenes.length} images disponibles.`;
+      `Terminé : ${done}/${scenes.length} images disponibles. Les images déjà créées ne seront pas régénérées.`;
 
   }catch(error){
     $('imageProgress').textContent =
@@ -280,6 +315,7 @@ async function generateSceneImages(){
 
   }finally{
     button.disabled = false;
+    button.textContent=oldLabel;
   }
 }
 
@@ -354,6 +390,7 @@ function renderScenes(){
   });
 }
 
+$('buildScenes').onclick=()=>{createScenes();tab('scenes')};
 $('generateImages').onclick = generateSceneImages;
 $('copyAllPrompts').onclick=()=>copy(data.scenes.map((s,i)=>`SCÈNE ${i+1}\nIMAGE : ${s.image}\nVIDÉO : ${s.motion}`).join('\n\n'));
 $('speak').onclick=()=>{let text=$('narration').value||data.story?.narration;if(!text){alert('Crée une histoire avant de lancer la voix.');return}if(!('speechSynthesis'in window)){alert('La synthèse vocale n’est pas disponible dans ce navigateur.');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='fr-FR';let v=speechSynthesis.getVoices().find(x=>x.name===$('voiceSelect').value);if(v)u.voice=v;speechSynthesis.speak(u)};
@@ -368,11 +405,25 @@ function downloadFile(name,content,type){let a=document.createElement('a'),url=U
 $('backup').onclick=()=>downloadFile('fruitdrama-sauvegarde.json',JSON.stringify(data,null,2),'application/json');
 $('clearData').onclick=()=>{if(confirm('Effacer tous les personnages, histoires et scènes enregistrés sur cet appareil ?')){localStorage.removeItem(STORE);data={characters:[],story:null,scenes:[],checks:{}};renderChars();renderScenes();$('storyPanel').classList.add('hidden');renderChecks();alert('Données locales effacées.')}};
 
-const apiSaved=localStorage.getItem('fruitdrama_v4_api')||'';
+const apiSaved=localStorage.getItem('fruitdrama_v4_api')||'https://fruitdrama-api.folly3991.workers.dev';
 $('apiUrl').value=apiSaved;
 function apiBase(){return $('apiUrl').value.trim().replace(/\/+$/,'')}
 $('testApi').onclick=async()=>{const base=apiBase();if(!base){$('apiStatus').textContent='Ajoute l’adresse du serveur.';return}localStorage.setItem('fruitdrama_v4_api',base);$('apiStatus').textContent='Connexion…';try{const r=await fetch(base+'/api/status');const j=await r.json();$('apiStatus').textContent=r.ok?'Connecté · '+(j.provider||'serveur prêt'):'Serveur joignable, configuration à vérifier';$('apiStatus').style.color=r.ok?'#8bd7b0':'#ff9d9d'}catch(e){$('apiStatus').textContent='Connexion impossible. Vérifie l’URL et le déploiement du Worker.';$('apiStatus').style.color='#ff9d9d'}};
-$('requestVideo').onclick=async()=>{const base=apiBase(),prompt=$('videoPrompt').value.trim();if(!base){$('jobResult').textContent='Configure d’abord l’adresse de ton Worker.';return}if(!prompt){$('jobResult').textContent='Écris une description de scène.';return}$('jobResult').textContent='Envoi de la demande…';try{const r=await fetch(base+'/api/generate-video',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,aspect_ratio:'9:16'})});const j=await r.json();$('jobResult').textContent=j.message||j.error||JSON.stringify(j);if(j.status==='queued'&&j.job_id)$('jobResult').textContent='Demande enregistrée : '+j.job_id+'. '+(j.message||'')}catch(e){$('jobResult').textContent='Erreur réseau : impossible de joindre le serveur.'}};
+$('requestVideo').onclick=async()=>{
+  const base=apiBase(),prompt=$('videoPrompt').value.trim();
+  if(!base){$('jobResult').textContent='Configure d’abord l’adresse de ton Worker.';return}
+  if(!prompt){$('jobResult').textContent='Écris une description de scène.';return}
+  const button=$('requestVideo');button.disabled=true;$('jobResult').textContent='Vérification du moteur vidéo…';
+  try{
+    const r=await fetch(base+'/api/generate-video',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,aspect_ratio:'9:16'})});
+    let j={};try{j=await r.json()}catch(e){}
+    if(r.status===501 || j.success===false){$('jobResult').textContent=j.message||j.error||'Le moteur de génération vidéo n’est pas encore activé sur le serveur. Les images et les prompts restent disponibles.';return}
+    $('jobResult').textContent=j.message||j.error||JSON.stringify(j);
+    if(j.status==='queued'&&j.job_id)$('jobResult').textContent='Demande enregistrée : '+j.job_id+'. '+(j.message||'');
+    if(!r.ok)$('jobResult').textContent='Erreur HTTP '+r.status+' : '+($('jobResult').textContent||'demande impossible.');
+  }catch(e){$('jobResult').textContent='Erreur réseau : impossible de joindre le serveur.'}
+  finally{button.disabled=false}
+};
 
 showStory();renderChars();renderScenes();renderChecks();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
